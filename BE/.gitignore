@@ -1,0 +1,31 @@
+# Build outputs
+[Bb]uild/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+
+# NuGet
+/packages/
+*.nupkg
+project.lock.json
+
+# IDE
+*.user
+*.suo
+*.userosscache
+*.userprefs
+
+# Rider
+.idea/
+
+# VS Code
+.vs/
+
+# Secrets (CRITICAL)
+appsettings.*.json
+!appsettings.json
+appsettings.Development.json
+*.pfx
+*.p12
+credentials.json

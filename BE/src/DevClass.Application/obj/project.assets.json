@@ -1,0 +1,104 @@
+{
+  "version": 3,
+  "targets": {
+    "net8.0": {
+      "DevClass.Domain/1.0.0": {
+        "type": "project",
+        "framework": ".NETCoreApp,Version=v8.0",
+        "compile": {
+          "bin/placeholder/DevClass.Domain.dll": {}
+        },
+        "runtime": {
+          "bin/placeholder/DevClass.Domain.dll": {}
+        }
+      }
+    }
+  },
+  "libraries": {
+    "DevClass.Domain/1.0.0": {
+      "type": "project",
+      "path": "../DevClass.Domain/DevClass.Domain.csproj",
+      "msbuildProject": "../DevClass.Domain/DevClass.Domain.csproj"
+    }
+  },
+  "projectFileDependencyGroups": {
+    "net8.0": [
+      "DevClass.Domain >= 1.0.0"
+    ]
+  },
+  "packageFolders": {
+    "/home/thanh2323/.nuget/packages/": {}
+  },
+  "project": {
+    "version": "1.0.0",
+    "restore": {
+      "projectUniqueName": "/home/thanh2323/project/devclass/BE/src/DevClass.Application/DevClass.Application.csproj",
+      "projectName": "DevClass.Application",
+      "projectPath": "/home/thanh2323/project/devclass/BE/src/DevClass.Application/DevClass.Application.csproj",
+      "packagesPath": "/home/thanh2323/.nuget/packages/",
+      "outputPath": "/home/thanh2323/project/devclass/BE/src/DevClass.Application/obj/",
+      "projectStyle": "PackageReference",
+      "configFilePaths": [
+        "/home/thanh2323/.nuget/NuGet/NuGet.Config"
+      ],
+      "originalTargetFrameworks": [
+        "net8.0"
+      ],
+      "sources": {
+        "https://api.nuget.org/v3/index.json": {}
+      },
+      "frameworks": {
+        "net8.0": {
+          "targetAlias": "net8.0",
+          "projectReferences": {
+            "/home/thanh2323/project/devclass/BE/src/DevClass.Domain/DevClass.Domain.csproj": {
+              "projectPath": "/home/thanh2323/project/devclass/BE/src/DevClass.Domain/DevClass.Domain.csproj"
+            }
+          }
+        }
+      },
+      "warningProperties": {
+        "warnAsError": [
+          "NU1605"
+        ]
+      },
+      "restoreAuditProperties": {
+        "enableAudit": "true",
+        "auditLevel": "low",
+        "auditMode": "direct"
+      }
+    },
+    "frameworks": {
+      "net8.0": {
+        "targetAlias": "net8.0",
+        "imports": [
+          "net461",
+          "net462",
+          "net47",
+          "net471",
+          "net472",
+          "net48",
+          "net481"
+        ],
+        "assetTargetFallback": true,
+        "warn": true,
+        "downloadDependencies": [
+          {
+            "name": "Microsoft.AspNetCore.App.Ref",
+            "version": "[8.0.25, 8.0.25]"
+          },
+          {
+            "name": "Microsoft.NETCore.App.Ref",
+            "version": "[8.0.25, 8.0.25]"
+          }
+        ],
+        "frameworkReferences": {
+          "Microsoft.NETCore.App": {
+            "privateAssets": "all"
+          }
+        },
+        "runtimeIdentifierGraphPath": "/usr/share/dotnet/sdk/8.0.419/PortableRuntimeIdentifierGraph.json"
+      }
+    }
+  }
+}

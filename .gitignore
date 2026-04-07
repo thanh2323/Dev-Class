@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+/bin/
+/obj/
+dist/
+
+# IDE
+.vscode/
+.vs/
+.idea/
+*.user
+*.suo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+.env.local
+
+# Logs
+*.log
+
+# Temporary
+*.tmp
+*.temp
+
+# Private documentation (not for public)
+docs/
+AGENTS.md
+.skills/

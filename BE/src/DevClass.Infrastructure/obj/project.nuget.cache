@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "dgSpecHash": "KReHJC48rqw=",
+  "success": true,
+  "projectFilePath": "/home/thanh2323/project/devclass/BE/src/DevClass.Infrastructure/DevClass.Infrastructure.csproj",
+  "expectedPackageFiles": [
+    "/home/thanh2323/.nuget/packages/microsoft.netcore.app.ref/8.0.25/microsoft.netcore.app.ref.8.0.25.nupkg.sha512",
+    "/home/thanh2323/.nuget/packages/microsoft.aspnetcore.app.ref/8.0.25/microsoft.aspnetcore.app.ref.8.0.25.nupkg.sha512"
+  ],
+  "logs": []
+}
