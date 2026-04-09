@@ -23,6 +23,8 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\DevClass.Application\DevClass.Application.csproj" />
     <ProjectReference Include="..\..\src\DevClass.Domain\DevClass.Domain.csproj" />
+    <ProjectReference Include="..\..\src\DevClass.Infrastructure\DevClass.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\DevClass.Api\DevClass.Api.csproj" />
   </ItemGroup>
 
 </Project>
