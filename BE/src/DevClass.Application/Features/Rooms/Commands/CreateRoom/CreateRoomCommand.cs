@@ -5,8 +5,8 @@ namespace DevClass.Application.Features.Rooms.Commands.CreateRoom;
 public record CreateRoomCommand(
     string Title,
     string? Description,
-    string Language,
-    Guid HostUserId
+    Guid OwnerUserId,
+    bool IsGuestRoom = false
 ) : MediatR.IRequest<CreateRoomResult>;
 
 public class CreateRoomResult

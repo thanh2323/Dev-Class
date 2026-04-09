@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace DevClass.Api.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
+[Route("api/rooms")]
 public class RoomsController : ControllerBase
 {
     private readonly IMediator _mediator;

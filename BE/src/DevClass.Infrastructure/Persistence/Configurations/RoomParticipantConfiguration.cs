@@ -1,5 +1,4 @@
 using DevClass.Domain.Entities;
-using DevClass.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -20,15 +19,17 @@ public class RoomParticipantConfiguration : IEntityTypeConfiguration<RoomPartici
             .IsRequired();
 
         builder.Property(rp => rp.Role)
+            .IsRequired()
             .HasConversion<string>()
             .HasMaxLength(20);
 
         builder.Property(rp => rp.MembershipStatus)
+            .IsRequired()
             .HasConversion<string>()
             .HasMaxLength(20);
 
         builder.Property(rp => rp.JoinedAt)
-            .IsRequired();
+            .IsRequired(false);
 
         builder.Property(rp => rp.CreatedAt)
             .IsRequired();

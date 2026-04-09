@@ -11,5 +11,5 @@ public class ParticipantDto
     public string UserEmail { get; set; } = string.Empty;
     public ParticipantRole Role { get; set; }
     public MembershipStatus MembershipStatus { get; set; }
-    public DateTime JoinedAt { get; set; }
+    public DateTime? JoinedAt { get; set; }
 }

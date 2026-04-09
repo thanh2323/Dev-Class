@@ -30,19 +30,21 @@ public class RoomParticipantRepository : IRoomParticipantRepository
         await _context.SaveChangesAsync(ct);
     }
 
-    public void Update(RoomParticipant entity)
+    public async Task UpdateAsync(RoomParticipant entity, CancellationToken ct = default)
     {
         entity.UpdatedAt = DateTime.UtcNow;
         _context.RoomParticipants.Update(entity);
+        await _context.SaveChangesAsync(ct);
     }
 
-    public void Delete(Guid id)
+    public async Task DeleteAsync(Guid id, CancellationToken ct = default)
     {
-        var entity = _context.RoomParticipants.Find(new object[] { id });
+        var entity = await _context.RoomParticipants.FindAsync(new object[] { id }, ct);
         if (entity != null)
         {
             entity.IsDeleted = true;
             entity.UpdatedAt = DateTime.UtcNow;
+            await _context.SaveChangesAsync(ct);
         }
     }
 

@@ -5,7 +5,8 @@ namespace DevClass.Domain.Interfaces.Repositories;
 
 public interface IRoomRepository : IRepository<Room>
 {
-    Task<IEnumerable<Room>> GetActiveRoomsAsync(CancellationToken ct = default);
-    Task<IEnumerable<Room>> GetRoomsByHostAsync(Guid hostUserId, CancellationToken ct = default);
+    Task<Room?> GetByCodeAsync(string roomCode, CancellationToken ct = default);
+    Task<bool> ExistsByCodeAsync(string roomCode, CancellationToken ct = default);
+    Task<IEnumerable<Room>> GetByOwnerAsync(Guid ownerUserId, CancellationToken ct = default);
     Task<Room?> GetByIdWithParticipantsAsync(Guid id, CancellationToken ct = default);
 }

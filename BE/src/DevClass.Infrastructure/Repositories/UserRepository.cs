@@ -30,19 +30,21 @@ public class UserRepository : IUserRepository
         await _context.SaveChangesAsync(ct);
     }
 
-    public void Update(User entity)
+    public async Task UpdateAsync(User entity, CancellationToken ct = default)
     {
         entity.UpdatedAt = DateTime.UtcNow;
         _context.Users.Update(entity);
+        await _context.SaveChangesAsync(ct);
     }
 
-    public void Delete(Guid id)
+    public async Task DeleteAsync(Guid id, CancellationToken ct = default)
     {
-        var entity = _context.Users.Find(new object[] { id });
+        var entity = await _context.Users.FindAsync(new object[] { id }, ct);
         if (entity != null)
         {
             entity.IsDeleted = true;
             entity.UpdatedAt = DateTime.UtcNow;
+            await _context.SaveChangesAsync(ct);
         }
     }
 
@@ -54,7 +56,7 @@ public class UserRepository : IUserRepository
     public async Task<User?> GetByIdWithRoomsAsync(Guid id, CancellationToken ct = default)
     {
         return await _context.Users
-            .Include(u => u.HostedRooms)
+            .Include(u => u.OwnedRooms)
             .FirstOrDefaultAsync(u => u.Id == id && !u.IsDeleted, ct);
     }
 }

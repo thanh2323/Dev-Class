@@ -34,6 +34,8 @@ public class GetParticipantsHandler : IRequestHandler<GetParticipantsQuery, GetP
             Id = p.Id,
             RoomId = p.RoomId,
             UserId = p.UserId,
+            UserName = p.User?.DisplayName ?? string.Empty,
+            UserEmail = p.User?.Email ?? string.Empty,
             Role = p.Role,
             MembershipStatus = p.MembershipStatus,
             JoinedAt = p.JoinedAt

@@ -30,40 +30,49 @@ public class RoomRepository : IRoomRepository
         await _context.SaveChangesAsync(ct);
     }
 
-    public void Update(Room entity)
+    public async Task UpdateAsync(Room entity, CancellationToken ct = default)
     {
         entity.UpdatedAt = DateTime.UtcNow;
         _context.Rooms.Update(entity);
+        await _context.SaveChangesAsync(ct);
     }
 
-    public void Delete(Guid id)
+    public async Task DeleteAsync(Guid id, CancellationToken ct = default)
     {
-        var entity = _context.Rooms.Find(new object[] { id });
+        var entity = await _context.Rooms.FindAsync(new object[] { id }, ct);
         if (entity != null)
         {
             entity.IsDeleted = true;
             entity.UpdatedAt = DateTime.UtcNow;
+            await _context.SaveChangesAsync(ct);
         }
     }
 
-    public async Task<IEnumerable<Room>> GetActiveRoomsAsync(CancellationToken ct = default)
+    public async Task<Room?> GetByCodeAsync(string roomCode, CancellationToken ct = default)
     {
         return await _context.Rooms
-            .Where(r => r.IsActive && !r.IsDeleted)
-            .Include(r => r.Host)
-            .ToListAsync(ct);
+            .Include(r => r.Participants)
+            .FirstOrDefaultAsync(
+                r => r.RoomCode == roomCode && !r.IsDeleted,
+                ct);
     }
 
-    public async Task<IEnumerable<Room>> GetRoomsByHostAsync(Guid hostUserId, CancellationToken ct = default)
+    public async Task<bool> ExistsByCodeAsync(string roomCode, CancellationToken ct = default)
+    {
+        return await _context.Rooms.AnyAsync(r => r.RoomCode == roomCode && !r.IsDeleted, ct);
+    }
+
+    public async Task<IEnumerable<Room>> GetByOwnerAsync(Guid ownerUserId, CancellationToken ct = default)
     {
         return await _context.Rooms
-            .Where(r => r.HostUserId == hostUserId && !r.IsDeleted)
+            .Where(r => r.OwnerUserId == ownerUserId && !r.IsDeleted)
             .ToListAsync(ct);
     }
 
     public async Task<Room?> GetByIdWithParticipantsAsync(Guid id, CancellationToken ct = default)
     {
         return await _context.Rooms
+            .Include(r => r.Owner)
             .Include(r => r.Participants)
             .ThenInclude(p => p.User)
             .FirstOrDefaultAsync(r => r.Id == id && !r.IsDeleted, ct);

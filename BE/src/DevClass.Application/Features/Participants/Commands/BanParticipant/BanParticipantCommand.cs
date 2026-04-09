@@ -1,7 +1,4 @@
 using DevClass.Application.Features.Participants.Commands.BanParticipant;
-using DevClass.Application.Features.Participants.DTOs;
-using DevClass.Domain.Entities;
-using DevClass.Domain.Enums;
 using DevClass.Domain.Interfaces.Repositories;
 using MediatR;
 
@@ -34,8 +31,16 @@ public class BanParticipantHandler : IRequestHandler<BanParticipantCommand, BanP
         if (participant == null)
             return BanParticipantResult.Failure("Participant not found");
 
-        participant.MembershipStatus = MembershipStatus.Banned;
-        _repository.Update(participant);
+        try
+        {
+            participant.Ban();
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BanParticipantResult.Failure(ex.Message);
+        }
+
+        await _repository.UpdateAsync(participant, ct);
 
         return BanParticipantResult.Success();
     }

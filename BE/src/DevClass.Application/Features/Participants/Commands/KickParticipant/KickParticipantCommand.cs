@@ -1,6 +1,4 @@
 using DevClass.Application.Features.Participants.Commands.KickParticipant;
-using DevClass.Domain.Entities;
-using DevClass.Domain.Enums;
 using DevClass.Domain.Interfaces.Repositories;
 using MediatR;
 
@@ -33,8 +31,16 @@ public class KickParticipantHandler : IRequestHandler<KickParticipantCommand, Ki
         if (participant == null)
             return KickParticipantResult.Failure("Participant not found");
 
-        participant.MembershipStatus = MembershipStatus.Kicked;
-        _repository.Update(participant);
+        try
+        {
+            participant.Kick();
+        }
+        catch (InvalidOperationException ex)
+        {
+            return KickParticipantResult.Failure(ex.Message);
+        }
+
+        await _repository.UpdateAsync(participant, ct);
 
         return KickParticipantResult.Success();
     }

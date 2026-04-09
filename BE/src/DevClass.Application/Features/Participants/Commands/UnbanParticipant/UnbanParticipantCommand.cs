@@ -1,6 +1,4 @@
 using DevClass.Application.Features.Participants.Commands.UnbanParticipant;
-using DevClass.Domain.Entities;
-using DevClass.Domain.Enums;
 using DevClass.Domain.Interfaces.Repositories;
 using MediatR;
 
@@ -33,11 +31,16 @@ public class UnbanParticipantHandler : IRequestHandler<UnbanParticipantCommand, 
         if (participant == null)
             return UnbanParticipantResult.Failure("Participant not found");
 
-        if (participant.MembershipStatus != MembershipStatus.Banned)
-            return UnbanParticipantResult.Failure("User is not banned");
+        try
+        {
+            participant.Unban();
+        }
+        catch (InvalidOperationException ex)
+        {
+            return UnbanParticipantResult.Failure(ex.Message);
+        }
 
-        participant.MembershipStatus = MembershipStatus.Pending;
-        _repository.Update(participant);
+        await _repository.UpdateAsync(participant, ct);
 
         return UnbanParticipantResult.Success();
     }

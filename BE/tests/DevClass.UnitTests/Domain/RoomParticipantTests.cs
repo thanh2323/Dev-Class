@@ -6,101 +6,68 @@ namespace DevClass.UnitTests.Domain;
 public class RoomParticipantTests
 {
     [Fact]
-    public void CreateParticipant_WithPendingStatus_ShouldHavePendingStatus()
+    public void CreateJoinRequest_ShouldStartPendingWithoutJoinedAt()
     {
-        var participant = new RoomParticipant
-        {
-            RoomId = Guid.NewGuid(),
-            UserId = Guid.NewGuid(),
-            Role = ParticipantRole.Student,
-            MembershipStatus = MembershipStatus.Pending
-        };
+        var participant = RoomParticipant.CreateJoinRequest(Guid.NewGuid(), Guid.NewGuid());
 
-        Assert.Equal(MembershipStatus.Pending, participant.MembershipStatus);
         Assert.Equal(ParticipantRole.Student, participant.Role);
+        Assert.Equal(MembershipStatus.Pending, participant.MembershipStatus);
+        Assert.Null(participant.JoinedAt);
     }
 
     [Fact]
-    public void MembershipStatus_CanTransitionFromRejectedToApproved()
+    public void Approve_FromPending_ShouldSetApprovedAndJoinedAt()
     {
-        var participant = new RoomParticipant
-        {
-            RoomId = Guid.NewGuid(),
-            UserId = Guid.NewGuid(),
-            MembershipStatus = MembershipStatus.Rejected
-        };
+        var participant = RoomParticipant.CreateJoinRequest(Guid.NewGuid(), Guid.NewGuid());
 
-        participant.MembershipStatus = MembershipStatus.Approved;
+        participant.Approve();
 
         Assert.Equal(MembershipStatus.Approved, participant.MembershipStatus);
+        Assert.NotNull(participant.JoinedAt);
     }
 
     [Fact]
-    public void KickParticipant_ShouldChangeStatusToKicked()
+    public void Approve_FromRejected_ShouldBeAllowed()
     {
-        var participant = new RoomParticipant
-        {
-            RoomId = Guid.NewGuid(),
-            UserId = Guid.NewGuid(),
-            MembershipStatus = MembershipStatus.Approved
-        };
+        var participant = RoomParticipant.CreateJoinRequest(Guid.NewGuid(), Guid.NewGuid());
+        participant.Reject();
 
-        participant.MembershipStatus = MembershipStatus.Kicked;
+        participant.Approve();
 
-        Assert.Equal(MembershipStatus.Kicked, participant.MembershipStatus);
+        Assert.Equal(MembershipStatus.Approved, participant.MembershipStatus);
+        Assert.NotNull(participant.JoinedAt);
     }
 
     [Fact]
-    public void BanParticipant_ShouldChangeStatusToBanned()
+    public void ReopenJoinRequest_AfterKick_ShouldReturnToPending()
     {
-        var participant = new RoomParticipant
-        {
-            RoomId = Guid.NewGuid(),
-            UserId = Guid.NewGuid(),
-            MembershipStatus = MembershipStatus.Approved
-        };
+        var participant = RoomParticipant.CreateJoinRequest(Guid.NewGuid(), Guid.NewGuid());
+        participant.Approve();
+        participant.Kick();
 
-        participant.MembershipStatus = MembershipStatus.Banned;
+        participant.ReopenJoinRequest();
 
-        Assert.Equal(MembershipStatus.Banned, participant.MembershipStatus);
+        Assert.Equal(MembershipStatus.Pending, participant.MembershipStatus);
+        Assert.NotNull(participant.JoinedAt);
     }
 
     [Fact]
-    public void UnbanParticipant_ShouldAllowRejoinAfterBan()
+    public void Unban_AfterBan_ShouldReturnToPending()
     {
-        var participant = new RoomParticipant
-        {
-            RoomId = Guid.NewGuid(),
-            UserId = Guid.NewGuid(),
-            MembershipStatus = MembershipStatus.Banned
-        };
+        var participant = RoomParticipant.CreateJoinRequest(Guid.NewGuid(), Guid.NewGuid());
+        participant.Ban();
 
-        participant.MembershipStatus = MembershipStatus.Pending;
+        participant.Unban();
 
         Assert.Equal(MembershipStatus.Pending, participant.MembershipStatus);
     }
 
     [Fact]
-    public void KickAndBan_HaveDifferentReopenBehavior()
+    public void ReopenJoinRequest_AfterReject_ShouldThrow()
     {
-        var kickedParticipant = new RoomParticipant
-        {
-            RoomId = Guid.NewGuid(),
-            UserId = Guid.NewGuid(),
-            MembershipStatus = MembershipStatus.Kicked
-        };
+        var participant = RoomParticipant.CreateJoinRequest(Guid.NewGuid(), Guid.NewGuid());
+        participant.Reject();
 
-        var bannedParticipant = new RoomParticipant
-        {
-            RoomId = Guid.NewGuid(),
-            UserId = Guid.NewGuid(),
-            MembershipStatus = MembershipStatus.Banned
-        };
-
-        kickedParticipant.MembershipStatus = MembershipStatus.Pending;
-        bannedParticipant.MembershipStatus = MembershipStatus.Pending;
-
-        Assert.Equal(MembershipStatus.Pending, kickedParticipant.MembershipStatus);
-        Assert.Equal(MembershipStatus.Pending, bannedParticipant.MembershipStatus);
+        Assert.Throws<InvalidOperationException>(() => participant.ReopenJoinRequest());
     }
 }

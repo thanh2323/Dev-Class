@@ -5,7 +5,7 @@ namespace DevClass.Infrastructure.Persistence;
 
 public class DevClassDbContext : DbContext
 {
-    public DevClassDbContext(DbContextOptions<DevClassDbContext> options) 
+    public DevClassDbContext(DbContextOptions<DevClassDbContext> options)
         : base(options)
     {
     }
@@ -17,6 +17,8 @@ public class DevClassDbContext : DbContext
     public DbSet<CodeState> CodeStates => Set<CodeState>();
     public DbSet<CodeChange> CodeChanges => Set<CodeChange>();
     public DbSet<Message> Messages => Set<Message>();
+    public DbSet<SupportRequest> SupportRequests => Set<SupportRequest>();
+    public DbSet<SessionHighlightPermission> SessionHighlightPermissions => Set<SessionHighlightPermission>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

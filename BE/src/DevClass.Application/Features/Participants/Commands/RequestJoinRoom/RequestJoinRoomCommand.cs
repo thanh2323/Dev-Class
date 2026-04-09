@@ -7,7 +7,7 @@ using MediatR;
 
 namespace DevClass.Application.Features.Participants.Commands.RequestJoinRoom;
 
-public record RequestJoinRoomCommand(Guid RoomId, Guid UserId) : IRequest<RequestJoinRoomResult>;
+public record RequestJoinRoomCommand(string RoomCode, Guid UserId) : IRequest<RequestJoinRoomResult>;
 
 public class RequestJoinRoomResult
 {
@@ -21,16 +21,31 @@ public class RequestJoinRoomResult
 
 public class RequestJoinRoomHandler : IRequestHandler<RequestJoinRoomCommand, RequestJoinRoomResult>
 {
-    private readonly IRoomParticipantRepository _repository;
+    private readonly IRoomRepository _roomRepository;
+    private readonly IRoomParticipantRepository _participantRepository;
 
-    public RequestJoinRoomHandler(IRoomParticipantRepository repository)
+    public RequestJoinRoomHandler(
+        IRoomRepository roomRepository,
+        IRoomParticipantRepository participantRepository)
     {
-        _repository = repository;
+        _roomRepository = roomRepository;
+        _participantRepository = participantRepository;
     }
 
     public async Task<RequestJoinRoomResult> Handle(RequestJoinRoomCommand request, CancellationToken ct)
     {
-        var existing = await _repository.GetByRoomAndUserAsync(request.RoomId, request.UserId, ct);
+        if (string.IsNullOrWhiteSpace(request.RoomCode))
+        {
+            return RequestJoinRoomResult.Failure("Room code is required");
+        }
+
+        var room = await _roomRepository.GetByCodeAsync(request.RoomCode.Trim().ToUpperInvariant(), ct);
+        if (room == null)
+        {
+            return RequestJoinRoomResult.Failure("Room not found");
+        }
+
+        var existing = await _participantRepository.GetByRoomAndUserAsync(room.Id, request.UserId, ct);
         
         if (existing != null)
         {
@@ -40,26 +55,38 @@ public class RequestJoinRoomHandler : IRequestHandler<RequestJoinRoomCommand, Re
                 return RequestJoinRoomResult.Failure("Already a member");
             if (existing.MembershipStatus == MembershipStatus.Banned)
                 return RequestJoinRoomResult.Failure("User is banned from this room");
+            if (existing.MembershipStatus == MembershipStatus.Rejected)
+                return RequestJoinRoomResult.Failure("Rejected participants must be approved directly by the mentor");
+            if (existing.MembershipStatus == MembershipStatus.Kicked)
+            {
+                existing.ReopenJoinRequest();
+                await _participantRepository.UpdateAsync(existing, ct);
+
+                return RequestJoinRoomResult.Success(new ParticipantDto
+                {
+                    Id = existing.Id,
+                    RoomId = existing.RoomId,
+                    UserId = existing.UserId,
+                    UserName = existing.User?.DisplayName ?? string.Empty,
+                    UserEmail = existing.User?.Email ?? string.Empty,
+                    Role = existing.Role,
+                    MembershipStatus = existing.MembershipStatus,
+                    JoinedAt = existing.JoinedAt
+                });
+            }
         }
 
-        var participant = new RoomParticipant
-        {
-            Id = Guid.NewGuid(),
-            RoomId = request.RoomId,
-            UserId = request.UserId,
-            Role = ParticipantRole.Student,
-            MembershipStatus = MembershipStatus.Pending,
-            JoinedAt = DateTime.UtcNow,
-            CreatedAt = DateTime.UtcNow
-        };
+        var participant = RoomParticipant.CreateJoinRequest(room.Id, request.UserId);
 
-        await _repository.AddAsync(participant, ct);
+        await _participantRepository.AddAsync(participant, ct);
 
         return RequestJoinRoomResult.Success(new ParticipantDto
         {
             Id = participant.Id,
             RoomId = participant.RoomId,
             UserId = participant.UserId,
+            UserName = participant.User?.DisplayName ?? string.Empty,
+            UserEmail = participant.User?.Email ?? string.Empty,
             Role = participant.Role,
             MembershipStatus = participant.MembershipStatus,
             JoinedAt = participant.JoinedAt

@@ -19,15 +19,18 @@ public class RoomConfiguration : IEntityTypeConfiguration<Room>
         builder.Property(r => r.Description)
             .HasMaxLength(1000);
 
-        builder.Property(r => r.HostUserId)
+        builder.Property(r => r.OwnerUserId)
             .IsRequired();
 
-        builder.Property(r => r.Language)
+        builder.Property(r => r.RoomCode)
             .IsRequired()
-            .HasMaxLength(50);
+            .HasMaxLength(32);
 
-        builder.Property(r => r.IsActive)
-            .HasDefaultValue(true);
+        builder.HasIndex(r => r.RoomCode)
+            .IsUnique();
+
+        builder.Property(r => r.IsGuestRoom)
+            .HasDefaultValue(false);
 
         builder.Property(r => r.CreatedAt)
             .IsRequired();
@@ -37,9 +40,9 @@ public class RoomConfiguration : IEntityTypeConfiguration<Room>
         builder.Property(r => r.IsDeleted)
             .HasDefaultValue(false);
 
-        builder.HasOne(r => r.Host)
-            .WithMany(u => u.HostedRooms)
-            .HasForeignKey(r => r.HostUserId)
+        builder.HasOne(r => r.Owner)
+            .WithMany(u => u.OwnedRooms)
+            .HasForeignKey(r => r.OwnerUserId)
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

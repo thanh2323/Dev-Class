@@ -1,7 +1,5 @@
 using DevClass.Application.Features.Participants.Commands.ApproveJoinRequest;
 using DevClass.Application.Features.Participants.DTOs;
-using DevClass.Domain.Entities;
-using DevClass.Domain.Enums;
 using DevClass.Domain.Interfaces.Repositories;
 using MediatR;
 
@@ -35,18 +33,24 @@ public class ApproveJoinRequestHandler : IRequestHandler<ApproveJoinRequestComma
         if (participant == null)
             return ApproveJoinRequestResult.Failure("Participant not found");
 
-        if (participant.MembershipStatus != MembershipStatus.Pending && 
-            participant.MembershipStatus != MembershipStatus.Rejected)
-            return ApproveJoinRequestResult.Failure("Invalid membership status for approval");
+        try
+        {
+            participant.Approve();
+        }
+        catch (InvalidOperationException ex)
+        {
+            return ApproveJoinRequestResult.Failure(ex.Message);
+        }
 
-        participant.MembershipStatus = MembershipStatus.Approved;
-        _repository.Update(participant);
+        await _repository.UpdateAsync(participant, ct);
 
         return ApproveJoinRequestResult.Success(new ParticipantDto
         {
             Id = participant.Id,
             RoomId = participant.RoomId,
             UserId = participant.UserId,
+            UserName = participant.User?.DisplayName ?? string.Empty,
+            UserEmail = participant.User?.Email ?? string.Empty,
             Role = participant.Role,
             MembershipStatus = participant.MembershipStatus,
             JoinedAt = participant.JoinedAt

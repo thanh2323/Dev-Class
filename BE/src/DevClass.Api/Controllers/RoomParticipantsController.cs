@@ -11,7 +11,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace DevClass.Api.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
+[Route("api/rooms")]
 public class RoomParticipantsController : ControllerBase
 {
     private readonly IMediator _mediator;
@@ -21,40 +21,40 @@ public class RoomParticipantsController : ControllerBase
         _mediator = mediator;
     }
 
-    [HttpPost("join")]
+    [HttpPost("join-requests")]
     public async Task<RequestJoinRoomResult> RequestJoin([FromBody] RequestJoinRoomCommand command)
     {
         return await _mediator.Send(command);
     }
 
-    [HttpPost("approve")]
-    public async Task<ApproveJoinRequestResult> Approve([FromBody] ApproveJoinRequestCommand command)
+    [HttpPost("{roomId:guid}/participants/{userId:guid}/approve")]
+    public async Task<ApproveJoinRequestResult> Approve(Guid roomId, Guid userId)
     {
-        return await _mediator.Send(command);
+        return await _mediator.Send(new ApproveJoinRequestCommand(roomId, userId));
     }
 
-    [HttpPost("reject")]
-    public async Task<RejectJoinRequestResult> Reject([FromBody] RejectJoinRequestCommand command)
+    [HttpPost("{roomId:guid}/participants/{userId:guid}/reject")]
+    public async Task<RejectJoinRequestResult> Reject(Guid roomId, Guid userId)
     {
-        return await _mediator.Send(command);
+        return await _mediator.Send(new RejectJoinRequestCommand(roomId, userId));
     }
 
-    [HttpPost("kick")]
-    public async Task<KickParticipantResult> Kick([FromBody] KickParticipantCommand command)
+    [HttpPost("{roomId:guid}/participants/{userId:guid}/kick")]
+    public async Task<KickParticipantResult> Kick(Guid roomId, Guid userId)
     {
-        return await _mediator.Send(command);
+        return await _mediator.Send(new KickParticipantCommand(roomId, userId));
     }
 
-    [HttpPost("ban")]
-    public async Task<BanParticipantResult> Ban([FromBody] BanParticipantCommand command)
+    [HttpPost("{roomId:guid}/participants/{userId:guid}/ban")]
+    public async Task<BanParticipantResult> Ban(Guid roomId, Guid userId)
     {
-        return await _mediator.Send(command);
+        return await _mediator.Send(new BanParticipantCommand(roomId, userId));
     }
 
-    [HttpPost("unban")]
-    public async Task<UnbanParticipantResult> Unban([FromBody] UnbanParticipantCommand command)
+    [HttpPost("{roomId:guid}/participants/{userId:guid}/unban")]
+    public async Task<UnbanParticipantResult> Unban(Guid roomId, Guid userId)
     {
-        return await _mediator.Send(command);
+        return await _mediator.Send(new UnbanParticipantCommand(roomId, userId));
     }
 
     [HttpGet("{roomId:guid}/participants")]

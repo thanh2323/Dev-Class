@@ -6,61 +6,52 @@ namespace DevClass.UnitTests.Domain;
 public class RoomTests
 {
     [Fact]
-    public void CreateRoom_WithValidTitle_ShouldSucceed()
+    public void CreateRoom_WithValidData_CreatesApprovedMentorOwner()
     {
-        var room = new Room
-        {
-            Title = "C# Basic Training",
-            HostUserId = Guid.NewGuid(),
-            Language = "csharp",
-            IsActive = true
-        };
+        var ownerUserId = Guid.NewGuid();
+
+        var room = new Room(
+            "C# Basic Training",
+            "Room for backend fundamentals",
+            ownerUserId,
+            "CSHARP01");
 
         Assert.NotEqual(Guid.Empty, room.Id);
         Assert.Equal("C# Basic Training", room.Title);
-        Assert.True(room.IsActive);
+        Assert.Equal("Room for backend fundamentals", room.Description);
+        Assert.Equal(ownerUserId, room.OwnerUserId);
+        Assert.Equal("CSHARP01", room.RoomCode);
+        Assert.False(room.IsGuestRoom);
+
+        var mentorMembership = Assert.Single(room.Participants);
+        Assert.Equal(room.Id, mentorMembership.RoomId);
+        Assert.Equal(ownerUserId, mentorMembership.UserId);
+        Assert.Equal(ParticipantRole.Mentor, mentorMembership.Role);
+        Assert.Equal(MembershipStatus.Approved, mentorMembership.MembershipStatus);
+        Assert.NotNull(mentorMembership.JoinedAt);
     }
 
     [Fact]
     public void CreateRoom_WithoutTitle_ShouldThrow()
     {
-        var createAction = () => new Room
-        {
-            Title = "",
-            HostUserId = Guid.NewGuid(),
-            Language = "csharp"
-        };
+        var createAction = () => new Room(
+            " ",
+            null,
+            Guid.NewGuid(),
+            "ROOM0001");
 
         Assert.Throws<ArgumentException>(createAction);
     }
 
     [Fact]
-    public void Room_HasExactlyOneMentorOwner()
+    public void CreateRoom_WithoutOwner_ShouldThrow()
     {
-        var hostUserId = Guid.NewGuid();
-        var room = new Room
-        {
-            Title = "Test Room",
-            HostUserId = hostUserId,
-            Language = "javascript"
-        };
+        var createAction = () => new Room(
+            "Algorithms",
+            null,
+            Guid.Empty,
+            "ROOM0002");
 
-        Assert.Equal(hostUserId, room.HostUserId);
-    }
-
-    [Fact]
-    public void Room_CanHaveMultipleParticipants()
-    {
-        var room = new Room
-        {
-            Title = "Test Room",
-            HostUserId = Guid.NewGuid(),
-            Language = "python"
-        };
-
-        room.Participants.Add(new RoomParticipant { RoomId = room.Id, UserId = Guid.NewGuid() });
-        room.Participants.Add(new RoomParticipant { RoomId = room.Id, UserId = Guid.NewGuid() });
-
-        Assert.Equal(2, room.Participants.Count);
+        Assert.Throws<ArgumentException>(createAction);
     }
 }

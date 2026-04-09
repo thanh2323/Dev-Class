@@ -1,6 +1,4 @@
 using DevClass.Application.Features.Participants.Commands.RejectJoinRequest;
-using DevClass.Domain.Entities;
-using DevClass.Domain.Enums;
 using DevClass.Domain.Interfaces.Repositories;
 using MediatR;
 
@@ -33,11 +31,16 @@ public class RejectJoinRequestHandler : IRequestHandler<RejectJoinRequestCommand
         if (participant == null)
             return RejectJoinRequestResult.Failure("Participant not found");
 
-        if (participant.MembershipStatus != MembershipStatus.Pending)
-            return RejectJoinRequestResult.Failure("Can only reject pending requests");
+        try
+        {
+            participant.Reject();
+        }
+        catch (InvalidOperationException ex)
+        {
+            return RejectJoinRequestResult.Failure(ex.Message);
+        }
 
-        participant.MembershipStatus = MembershipStatus.Rejected;
-        _repository.Update(participant);
+        await _repository.UpdateAsync(participant, ct);
 
         return RejectJoinRequestResult.Success();
     }
