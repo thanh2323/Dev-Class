@@ -30,6 +30,9 @@ public class User : BaseEntity
     // Support requests raised
     public ICollection<SupportRequest> SupportRequests { get; set; } = new List<SupportRequest>();
 
+    // Refresh tokens
+    public ICollection<RefreshToken> RefreshTokens { get; set; } = new List<RefreshToken>();
+
     // Highlight permissions
     public ICollection<SessionHighlightPermission> HighlightPermissions { get; set; } = new List<SessionHighlightPermission>();
 }

@@ -17,6 +17,7 @@ public class DevClassDbContext : DbContext
     public DbSet<CodeState> CodeStates => Set<CodeState>();
     public DbSet<CodeChange> CodeChanges => Set<CodeChange>();
     public DbSet<Message> Messages => Set<Message>();
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     public DbSet<SupportRequest> SupportRequests => Set<SupportRequest>();
     public DbSet<SessionHighlightPermission> SessionHighlightPermissions => Set<SessionHighlightPermission>();
 
